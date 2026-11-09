@@ -4,6 +4,11 @@
 
 **A desktop application for managing Linux filesystem mounts with automatic Windows partition detection and folder mapping.**
 
+> Building this in the open — if it saves you time, a star helps others find it.
+> Found a bug, or have an idea? [Open an issue](https://github.com/ziuus/lindy/issues).
+> Questions and ideas? Say hello in [Discussions](https://github.com/ziuus/lindy/discussions).
+> Bug reports with your dual-boot setup help most.
+
 ---
 
 ## Overview
