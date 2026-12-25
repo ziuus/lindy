@@ -46,7 +46,21 @@ Lindy simplifies filesystem mount management for Linux users in dual-boot enviro
 
 ## Installation
 
-You can download the latest installers (.deb, .rpm, .AppImage) from the [Installers](./docs/Installers) folder.
+Use the [official Lindy releases](https://github.com/ziuus/lindy/releases), not the repository's archived installer folder.
+
+**Package availability (checked 25 December 2026):** the latest published tag is [v0.1.3](https://github.com/ziuus/lindy/releases/tag/v0.1.3), which has no attached installer packages. GitHub's generated source archives are not installers.
+
+The newest published release with attached Linux x86-64 packages is [v0.1.2](https://github.com/ziuus/lindy/releases/tag/v0.1.2). These are older builds, not v0.1.3:
+
+| Format | Architecture | Archived package |
+|--------|--------------|------------------|
+| DEB | amd64 | [lindy_0.1.2_amd64.deb](https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy_0.1.2_amd64.deb) |
+| RPM | x86_64 | [lindy-0.1.2-1.x86_64.rpm](https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy-0.1.2-1.x86_64.rpm) |
+| AppImage | amd64 | [lindy_0.1.2_amd64.AppImage](https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy_0.1.2_amd64.AppImage) |
+
+Earlier releases remain in the release history. The repository's `docs/Installers/` files are v0.1.0 archives, preserved for history rather than recommended as current downloads. No ARM or Windows installer has been verified.
+
+**Safety:** these package listings were checked against release metadata, not installed or tested on physical disks. Lindy can change Linux mount configuration. Package availability alone is not a safety or compatibility endorsement. Keep important data backed up; use an isolated test system for mount changes until recovery and compatibility testing is complete.
 
 ## System Requirements
 
