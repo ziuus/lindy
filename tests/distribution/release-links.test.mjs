@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const load = path => readFileSync(new URL(path,import.meta.url),"utf8");
+const readme=load("../../README.md"), page=load("../../docs/index.html"), inventory=JSON.parse(load("./public-release-inventory.json"));
+const markdownUrls=source=>[...source.matchAll(/\]\((https:\/\/[^)\s]+)\)/gu)].map(m=>m[1]);
+const htmlUrls=source=>[...source.matchAll(/href="(https:\/\/[^"]+)"/gu)].map(m=>m[1]);
+const newest=inventory.releases[0];
+const packaged=inventory.releases.find(release=>release.assets.length);
+const allowed=new Set([inventory.listing,...inventory.releases.flatMap(release=>[release.url,...release.assets.map(asset=>asset.url)])]);
+test("public snapshot explicitly distinguishes latest tag and newest package release",()=>{assert.equal(newest.tag,"v0.1.3");assert.equal(newest.assets.length,0);assert.equal(packaged.tag,"v0.1.2");assert.equal(packaged.assets.length,3);});
+test("historical package names are listed without direct download links",()=>{for(const asset of packaged.assets) assert.ok(readme.includes("`"+asset.name+"`"));assert.ok(![...markdownUrls(readme),...htmlUrls(page)].some(url=>url.includes("/releases/download/")));});
+test("all documented release links belong to public snapshot",()=>{for(const url of [...markdownUrls(readme),...htmlUrls(page)].filter(url=>url.includes("/releases"))) assert.ok(allowed.has(url),url);});
+test("both surfaces distinguish source tag and older installers",()=>{for(const content of [readme,page]){assert.ok(content.includes(newest.url));assert.ok(content.includes(packaged.url));assert.ok(/no attached installer packages/u.test(content));assert.ok(content.includes("v0.1.0"));assert.ok(/not (installed or tested|tested) on physical disks/u.test(content));}});
+test("no stale installer folder or prior repository links advertised",()=>{assert.ok(!/lind-mount\/releases/u.test(readme+page));assert.ok(!readme.includes("](./docs/Installers)"));assert.ok(!/href="[^"]*Installers\//u.test(page));assert.ok(!/releases\/download\/v0\.1\.3\//u.test(readme+page));});
+test("fixture does not expose draft-only artifact routes",()=>{assert.ok(!/untagged-|\/releases\/download\/main\//u.test(JSON.stringify(inventory)+readme+page));});
+test("both surfaces describe mounts, not synchronized copies, and place safety before release links",()=>{for(const content of [readme,page]){assert.ok(content.includes("bind mounts"));assert.ok(content.includes("does not copy files, keep separate copies synchronized, or provide a backup"));assert.ok(!/one click to sync|secure mounting|safe, reliable mounting/iu.test(content));assert.ok(content.indexOf("Safety status:")>=0 && content.indexOf("Safety status:")<content.indexOf(inventory.listing));assert.ok(/no current installer is recommended/iu.test(content));}});

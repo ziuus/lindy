@@ -1,0 +1,87 @@
+{
+  "checked": "2026-12-25",
+  "listing": "https://github.com/ziuus/lindy/releases",
+  "releases": [
+    {
+      "tag": "v0.1.3",
+      "published": "2026-01-22T11:19:10Z",
+      "url": "https://github.com/ziuus/lindy/releases/tag/v0.1.3",
+      "assets": []
+    },
+    {
+      "tag": "v0.1.2",
+      "published": "2026-01-19T19:38:59Z",
+      "url": "https://github.com/ziuus/lindy/releases/tag/v0.1.2",
+      "assets": [
+        {
+          "name": "lindy-0.1.2-1.x86_64.rpm",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy-0.1.2-1.x86_64.rpm",
+          "size": 4405529,
+          "digest": "sha256:7a4211ad36c6e7f5b451de22091af21e95e8d2c8f4ee8401aba81d3dc7989b76"
+        },
+        {
+          "name": "lindy_0.1.2_amd64.AppImage",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy_0.1.2_amd64.AppImage",
+          "size": 77117944,
+          "digest": "sha256:d4ab2c1e11306a4bd9399ae5531c5a8362845a14a11099969ea8bbea084fb0fc"
+        },
+        {
+          "name": "lindy_0.1.2_amd64.deb",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.2/lindy_0.1.2_amd64.deb",
+          "size": 4404680,
+          "digest": "sha256:69d522620acb458f8a2a047883fe2e0878f072c4c368695073e57d9c3da08af8"
+        }
+      ]
+    },
+    {
+      "tag": "v0.1.1",
+      "published": "2026-01-18T17:46:41Z",
+      "url": "https://github.com/ziuus/lindy/releases/tag/v0.1.1",
+      "assets": [
+        {
+          "name": "lindy-0.1.1-1.x86_64.rpm",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.1/lindy-0.1.1-1.x86_64.rpm",
+          "size": 4405915,
+          "digest": "sha256:1a85b55fbe5ce709e8474ecdba42d02530cb5542499f1a3dcffb86a0868a4f13"
+        },
+        {
+          "name": "lindy_0.1.1_amd64.AppImage",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.1/lindy_0.1.1_amd64.AppImage",
+          "size": 77113848,
+          "digest": "sha256:11289197e7d85b16185566af998a7ba9f0a40944564be96768e2b0ea4e63f8fd"
+        },
+        {
+          "name": "lindy_0.1.1_amd64.deb",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.1/lindy_0.1.1_amd64.deb",
+          "size": 4404906,
+          "digest": "sha256:3f83ca69d1c5c16161073d2fc3555ec9c291c5c4bf879ddff861cec84ae471c4"
+        }
+      ]
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-01-18T15:01:23Z",
+      "url": "https://github.com/ziuus/lindy/releases/tag/v0.1.0",
+      "assets": [
+        {
+          "name": "lindy-0.1.0-1.x86_64.rpm",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.0/lindy-0.1.0-1.x86_64.rpm",
+          "size": 4398266,
+          "digest": "sha256:cd1821028f2d880e3aae786d0d71234e109330c337437fa8719ba61983b9742e"
+        },
+        {
+          "name": "lindy_0.1.0_amd64.AppImage",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.0/lindy_0.1.0_amd64.AppImage",
+          "size": 77113848,
+          "digest": "sha256:4f41c6d00e36976198b615fa2bf7aef9d978e20f1be5371ce4c951704e275bf4"
+        },
+        {
+          "name": "lindy_0.1.0_amd64.deb",
+          "url": "https://github.com/ziuus/lindy/releases/download/v0.1.0/lindy_0.1.0_amd64.deb",
+          "size": 4398060,
+          "digest": "sha256:5497dfd0c932bbddb35bdad03526778915dd9d9fb931bcc1a73678b8e9e6e5fb"
+        }
+      ]
+    }
+  ]
+}

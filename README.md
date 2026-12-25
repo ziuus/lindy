@@ -1,6 +1,6 @@
 # Lindy
 
-> *"Dual-boot made simple. One click to sync your Windows and Linux folders."*
+> *"Dual-boot made simple. Map Windows profile folders into your Linux desktop."*
 
 **A desktop application for managing Linux filesystem mounts with automatic Windows partition detection and folder mapping.**
 
@@ -13,7 +13,7 @@
 
 ## Overview
 
-Lindy simplifies filesystem mount management for Linux users in dual-boot environments, making it easy to access Windows partitions and user folders.
+Lindy helps Linux users in dual-boot environments access Windows profile folders through filesystem and bind mounts. It does not copy files, keep separate copies synchronized, or provide a backup. Mounted folders expose the same underlying files.
 
 ## Key Features
 
@@ -23,7 +23,7 @@ Lindy simplifies filesystem mount management for Linux users in dual-boot enviro
 - Automatically scans for Windows partitions (NTFS/exFAT)
 - Detects Windows usernames and folder structures
 - Creates complete folder mappings without manual configuration
-- Secure mounting with proper permissions
+- Mount configuration requiring appropriate permissions and careful review
 
 ### ⚙️ Manual Auto-Map
 **Custom control for advanced users**
@@ -46,7 +46,23 @@ Lindy simplifies filesystem mount management for Linux users in dual-boot enviro
 
 ## Installation
 
-You can download the latest installers (.deb, .rpm, .AppImage) from the [Installers](./docs/Installers) folder.
+**Safety status:** package availability is not a safety or compatibility endorsement. Lindy can change persistent Linux mount configuration. Recovery and compatibility tests remain incomplete; do not apply mount changes on important data. Keep independent backups and use only an isolated test system for evaluation.
+
+See the [official Lindy release history](https://github.com/ziuus/lindy/releases) for archival package metadata; no current installer is recommended pending safety testing.
+
+**Package availability (checked 25 December 2026):** the latest published tag is [v0.1.3](https://github.com/ziuus/lindy/releases/tag/v0.1.3), which has no attached installer packages. GitHub's generated source archives are not installers.
+
+The newest published release with attached Linux x86-64 packages is [v0.1.2](https://github.com/ziuus/lindy/releases/tag/v0.1.2). The following older builds are listed for historical reference only, not recommended downloads:
+
+| Format | Architecture | Archived package |
+|--------|--------------|------------------|
+| DEB | amd64 | `lindy_0.1.2_amd64.deb` |
+| RPM | x86_64 | `lindy-0.1.2-1.x86_64.rpm` |
+| AppImage | amd64 | `lindy_0.1.2_amd64.AppImage` |
+
+Earlier releases remain in the release history. The repository's `docs/Installers/` files are v0.1.0 archives, preserved for history rather than recommended as current downloads. No ARM or Windows installer has been verified.
+
+These package listings were checked against release metadata, not installed or tested on physical disks.
 
 ## System Requirements
 
