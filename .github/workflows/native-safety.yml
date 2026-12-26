@@ -1,0 +1,32 @@
+name: Native safety checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libssl-dev libgtk-3-dev libayatana-appindicator3-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compile and exercise only inert private-input regression tests
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --lib private_input::tests:: -- --test-threads=1 | tee /tmp/lindy-inert-regression.log
+          grep -F '3 passed; 0 failed' /tmp/lindy-inert-regression.log
+      - name: Build native desktop executable without launching it
+        working-directory: src-tauri
+        run: cargo build --locked --bin lindy

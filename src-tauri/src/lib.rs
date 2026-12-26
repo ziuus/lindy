@@ -1,33 +1,16 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
 
-// Helper to run a constructed shell script via pkexec using a temp file.
-// This avoids complex shell-quoting issues when passing a big script to
-// `sh -c '...'` and is more portable across distros / shells.
+mod private_input;
+use private_input::{validate_block_id, PrivateInput};
+
+// Keep each generated script inside a private, exclusively created temporary
+// directory until pkexec returns. This protects against other local users
+// substituting a predictable /tmp file; it is not validation of script contents.
 fn run_pkexec_with_script(script: &str) -> Result<std::process::Output, std::io::Error> {
-    use std::fs;
-    // removed unused import
-    use std::time::{SystemTime, UNIX_EPOCH};
-
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
-    let pid = std::process::id();
-    let path = format!("/tmp/lindy-pkexec-{}-{}.sh", pid, now);
-    fs::write(&path, script)?;
-    // make it executable (0700)
-    let mut perms = fs::metadata(&path)?.permissions();
-    perms.set_mode(0o700);
-    fs::set_permissions(&path, perms)?;
-
-    let out = Command::new("pkexec").arg("sh").arg(&path).output();
-
-    // best-effort remove the temporary script
-    let _ = fs::remove_file(&path); // best-effort cleanup, ignore result
-    out
+    let input = PrivateInput::new(script.as_bytes())?;
+    Command::new("pkexec").arg("sh").arg(input.path()).output()
 }
 
 fn get_meta_dir() -> String {
@@ -81,6 +64,7 @@ fn perform_mounts(
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    validate_block_id(id)?;
     let do_force = force.unwrap_or(false);
 
     // Prepare block text, possibly inserting partition line
@@ -116,16 +100,9 @@ fn perform_mounts(
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_secs();
-    let tmp_path = format!("/tmp/lindy-fstab-{}-{}.tmp", id, now);
-    match fs::File::create(&tmp_path) {
-        Ok(mut f) => {
-            if let Err(e) = f.write_all(new_block.as_bytes()) {
-                let _ = fs::remove_file(&tmp_path);
-                return Err(format!("failed to write temp file: {}", e));
-            }
-        }
-        Err(e) => return Err(format!("failed to create temp file: {}", e)),
-    }
+    let temp_block = PrivateInput::new(new_block.as_bytes())
+        .map_err(|e| format!("failed to create private input: {}", e))?;
+    let tmp_path = temp_block.path().display().to_string();
 
     // Proactively write metadata so the app keeps track of the mapping even if
     // the privileged persistence step (pkexec append to /etc/fstab) fails.
@@ -208,7 +185,6 @@ fn perform_mounts(
                 "stdout": "",
                 "stderr": "",
             });
-            let _ = fs::remove_file(&tmp_path);
             return Ok(serde_json::to_string(&resp).unwrap());
         }
     };
@@ -216,8 +192,8 @@ fn perform_mounts(
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
 
-    // Clean up temp file
-    let _ = fs::remove_file(&tmp_path); // best-effort cleanup
+    // The private input is removed automatically when it leaves scope.
+    drop(temp_block);
 
     if output.status.success()
         || stdout.contains("MOUNT_OK")
@@ -304,6 +280,7 @@ fn perform_mounts(
 
 #[tauri::command]
 fn adopt_block(id: &str) -> Result<String, String> {
+    validate_block_id(id)?;
     use std::fs;
     // read /etc/fstab and find the block text and targets for the given id
     let content = fs::read_to_string("/etc/fstab")
@@ -364,6 +341,7 @@ fn adopt_block(id: &str) -> Result<String, String> {
 /// - returns stdout/stderr or an error string
 #[tauri::command]
 fn apply_fstab_block(block: &str, id: &str, targets: Vec<String>) -> Result<String, String> {
+    validate_block_id(id)?;
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -425,6 +403,7 @@ fn apply_fstab_block(block: &str, id: &str, targets: Vec<String>) -> Result<Stri
                     }
                 }
                 if let Some(block_id) = found_in_block {
+                    validate_block_id(&block_id)?;
                     // If metadata already exists for this block, treat as duplicate/managed
                     let meta_dir = get_meta_dir();
                     let meta_path = format!("{}/{}.json", meta_dir, block_id);
@@ -495,25 +474,15 @@ fn apply_fstab_block(block: &str, id: &str, targets: Vec<String>) -> Result<Stri
     if block.trim().is_empty() {
         return Err("empty block".into());
     }
-    if id.trim().is_empty() {
-        return Err("missing id".into());
-    }
 
     // Create a temp file in /tmp
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_secs();
-    let tmp_path = format!("/tmp/lindy-fstab-{}-{}.tmp", id, now);
-    match fs::File::create(&tmp_path) {
-        Ok(mut f) => {
-            if let Err(e) = f.write_all(block.as_bytes()) {
-                let _ = fs::remove_file(&tmp_path);
-                return Err(format!("failed to write temp file: {}", e));
-            }
-        }
-        Err(e) => return Err(format!("failed to create temp file: {}", e)),
-    }
+    let temp_block = PrivateInput::new(block.as_bytes())
+        .map_err(|e| format!("failed to create private input: {}", e))?;
+    let tmp_path = temp_block.path().display().to_string();
 
     // Build the privileged shell command: backup fstab, append temp file, run mount -a
     let backup = format!("/etc/fstab.lindy.bak.{}", now);
@@ -553,8 +522,8 @@ fn apply_fstab_block(block: &str, id: &str, targets: Vec<String>) -> Result<Stri
         }
     };
 
-    // Clean up temp file
-    let _ = fs::remove_file(&tmp_path);
+    // The private input is removed automatically when it leaves scope.
+    drop(temp_block);
 
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
@@ -934,12 +903,9 @@ fn remove_block_for_target(target: &str, force: bool) -> Result<String, String> 
 /// Remove a marked fstab block by id: unmount targets, remove block from /etc/fstab, backup original.
 #[tauri::command]
 fn remove_fstab_block(id: &str, force: bool) -> Result<String, String> {
+    validate_block_id(id)?;
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
-
-    if id.trim().is_empty() {
-        return Err("missing id".into());
-    }
 
     // Attempt to read /etc/fstab to extract targets and prepare a new fstab.
     // If reading fails due to permissions, fall back to building a privileged
