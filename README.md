@@ -46,7 +46,7 @@ Lindy helps Linux users in dual-boot environments access Windows profile folders
 
 ## Installation
 
-**Safety status:** package availability is not a safety or compatibility endorsement. Lindy can change persistent Linux mount configuration. Recovery and compatibility tests remain incomplete; do not apply mount changes on important data. Keep independent backups and use only an isolated test system for evaluation.
+**Safety status:** package availability is not a safety or compatibility endorsement. Lindy can change persistent Linux mount configuration. Recovery and compatibility tests remain incomplete; do not apply mount changes on important data. The private-input regression tests only verify temporary-file handling and mapping IDs, not authorization, fstab transaction correctness, mount safety, or data recovery. Keep independent backups and use only an isolated test system for evaluation.
 
 See the [official Lindy release history](https://github.com/ziuus/lindy/releases) for archival package metadata; no current installer is recommended pending safety testing.
 
